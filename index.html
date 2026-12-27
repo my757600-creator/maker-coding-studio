@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>메이커 코딩 스튜디오</title>
+<link rel="stylesheet" href="lib/app.4fc6c785d1.css">
+
+</head>
+<body>
+<div id="app">
+  <!-- 메뉴 막대 (스크래치 3.0 형식) -->
+  <header class="menubar">
+    <div class="brand"><span class="brand-mark">M</span><span id="appName">메이커 코딩 스튜디오</span></div>
+    <div class="menu" id="menuFile">
+      <button class="menu-btn" type="button" aria-haspopup="true">파일</button>
+      <div class="menu-pop" role="menu">
+        <button type="button" id="btnNew" role="menuitem">새로 만들기</button>
+        <button type="button" id="btnOpen" role="menuitem">컴퓨터에서 가져오기</button>
+        <button type="button" id="btnSave" role="menuitem">컴퓨터에 저장하기</button>
+        <hr>
+        <button type="button" id="btnDownload" role="menuitem">보드 코드 파일 받기 (main.py / sketch.ino)</button>
+        <button type="button" id="btnFwMenu" role="menuitem">⚡ micro:bit에 파이썬 설치하기 (USB)</button>
+        <button type="button" id="btnHexMenu" role="menuitem">⬇ micro:bit용 hex 파일 받기</button>
+        <hr id="offlineHr" hidden>
+        <a id="btnOffline" role="menuitem" href="maker_coding_studio.html" download hidden>💾 오프라인 버전 받기 (인터넷 없이 · 카메라용)</a>
+        <button type="button" id="btnLicense" role="menuitem">ⓘ 오픈소스 라이선스</button>
+      </div>
+    </div>
+    <div class="menu" id="menuEdit">
+      <button class="menu-btn" type="button" aria-haspopup="true">편집</button>
+      <div class="menu-pop" role="menu">
+        <button type="button" id="btnUndo" role="menuitem">되돌리기 (Ctrl+Z)</button>
+        <button type="button" id="btnRedo" role="menuitem">다시 하기 (Ctrl+Y)</button>
+        <button type="button" id="btnCleanup" role="menuitem">블록 정리하기</button>
+      </div>
+    </div>
+    <div class="menu" id="menuSample">
+      <button class="menu-btn" type="button" aria-haspopup="true">💡 예제</button>
+      <div class="menu-pop wide" role="menu" id="samplePop"></div>
+    </div>
+    <button class="menu-btn" id="btnSim" type="button" title="가상 트랙에서 마퀸을 운전해 카메라 사진을 모으고, 학습해서 자율주행 시험">🛣 가상 주행장</button>
+    <button class="menu-btn" id="btnHelp" type="button">❔ 도움말</button>
+    <input id="projTitle" class="proj-title" value="나의 프로젝트" aria-label="프로젝트 이름" spellcheck="false">
+    <span class="grow"></span>
+    <input type="file" id="fileOpen" accept=".json,.mcs,.py,.ino,.txt" hidden>
+    <input type="file" id="imgUpload" accept="image/*" hidden>
+  </header>
+
+  <main id="mainArea">
+    <!-- 왼쪽: 코드 · 모양 · 파이썬 -->
+    <section class="left">
+      <nav class="tabs" role="tablist">
+        <button class="tab on" id="tabBlocks" type="button" role="tab">🧩 코드</button>
+        <button class="tab" id="tabCostume" type="button" role="tab">🖌 모양</button>
+        <button class="tab" id="tabText" type="button" role="tab" hidden><span id="tabTextLabel">🐍 파이썬</span></button>
+      </nav>
+      <div class="dev-bar" id="devBar" hidden>
+        <span id="devBadge"></span><b id="devName"></b>
+        <div class="seg" id="langSeg" role="group" aria-label="언어"><button id="langPy" type="button">파이썬</button><button id="langC" type="button">C</button></div>
+        <span class="grow"></span>
+        <button class="btn conn" id="btnConnect" type="button"><span class="conn-dot" id="connDot"></span> 보드 연결하기</button>
+        <button class="btn green" id="btnRun" type="button" title="보드에서 바로 실행 (저장하지 않음)">▶ 실행</button>
+        <button class="btn" id="btnStop" type="button" title="보드 프로그램 정지">■ 정지</button>
+        <button class="btn blue" id="btnUpload" type="button" title="USB로 파이썬 + 프로그램을 저장합니다 (연결하기 없이 바로 됨). 전원을 껐다 켜도 실행됩니다">⬆<span class="lbl"> 보드에 저장</span></button>
+        <button class="btn" id="devFw" type="button" title="메이크코드 프로그램이 들어 있는 micro:bit에 파이썬 설치">⚡ 파이썬 설치</button>
+        <button class="btn" id="btnTools" type="button" title="코드 미리보기 · 시리얼 모니터 · 카메라 · AI">🛠 보드 도구</button>
+      </div>
+      <div class="panes">
+        <div class="pane" id="paneBlocks">
+          <div id="blocklyDiv"></div>
+          <button class="ext-btn" id="btnExt" type="button" title="확장 기능 추가"><span>＋</span>확장</button>
+        </div>
+        <div class="pane" id="paneCostume" hidden>
+          <aside class="cos-side">
+            <div class="cos-head"><b id="costumeTitle">모양</b></div>
+            <div class="cos-list" id="costumeList"></div>
+            <div class="cos-btns">
+              <button class="btn blue" id="btnCostumeLib" type="button">🖼 모양 고르기</button>
+              <button class="btn" id="btnCostumeUpload" type="button">⬆ 그림 올리기</button>
+            </div>
+          </aside>
+          <div class="cos-big" id="costumeBig"></div>
+        </div>
+        <div class="pane" id="paneText" hidden>
+          <aside class="snip" id="snipList" aria-label="명령어 모음"></aside>
+          <div class="editor">
+            <div id="codeWrap"><textarea id="codeArea"></textarea></div>
+            <div class="ed-bar">
+              <button class="btn green" id="edRun" type="button">▶ 실행</button>
+              <button class="btn" id="edStop" type="button">■ 정지</button>
+              <button class="btn" id="edUpload" type="button">⬆ 보드에 저장</button>
+              <span class="sep"></span>
+              <button class="btn orange" id="edFromBlocks" type="button">🧩 블록 → 코드</button>
+              <button class="btn" id="edSmaller" type="button">A−</button>
+              <button class="btn" id="edBigger" type="button">A+</button>
+              <button class="btn" id="edClear" type="button">코드 지우기</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 보드 도구 창 -->
+        <div class="board-tools" id="boardTools" hidden>
+          <div class="bt-head">
+            <div class="seg small" role="group" aria-label="보드 도구">
+              <button id="viewCode" type="button" class="on">📄 코드</button>
+              <button id="viewSerial" type="button">🖥 시리얼</button>
+              <button id="viewCam" type="button">📷 카메라</button>
+              <button id="viewAi" type="button" hidden>🤖 AI</button>
+            </div>
+            <button class="btn tiny" id="toolsClose" type="button" title="닫기">✕</button>
+          </div>
+          <div class="bt-body">
+            <div class="stage-view" id="stageCode">
+              <div class="stage-head"><span id="codeLangLabel">Python</span><span class="sub">블록을 바꾸면 바로 바뀝니다</span></div>
+              <pre id="previewOut"></pre>
+            </div>
+            <div class="stage-view monitor" id="stageSerial" hidden>
+              <div class="mon-head"><span>시리얼 모니터 <span class="sub">115200</span></span><button class="btn tiny" id="btnClearMon" type="button">지우기</button></div>
+              <pre id="monOut"></pre>
+              <form class="mon-in" id="monForm">
+                <input id="monInput" placeholder="보드로 보낼 글자 입력 후 Enter" autocomplete="off">
+                <button class="btn tiny" type="submit">보내기</button>
+              </form>
+            </div>
+            <div class="stage-view" id="stageCam" hidden>
+              <div class="cam-bar">
+                <input id="camHost" value="192.168.4.1" autocomplete="off" spellcheck="false" aria-label="카메라 주소">
+                <button class="btn tiny" id="camToggle" type="button">▶ 보기</button>
+                <button class="btn tiny" id="camShot" type="button">사진</button>
+                <label class="chk"><input type="checkbox" id="cam_vflip"> 상하</label>
+                <label class="chk"><input type="checkbox" id="cam_hmirror"> 좌우</label>
+              </div>
+              <div class="cam-view"><img id="camImg" alt="카메라 영상"><p class="cam-empty" id="camEmpty">노트북을 카메라 와이파이(MAQUEEN-01 등)에 연결한 뒤 ▶ 보기</p></div>
+              <div class="cam-drive">
+                <button class="btn tiny" type="button" data-drive="60,120">↖</button>
+                <button class="btn tiny" type="button" data-drive="100,100">↑ 앞</button>
+                <button class="btn tiny" type="button" data-drive="120,60">↗</button>
+                <button class="btn tiny" type="button" data-drive="-100,-100">↓ 뒤</button>
+                <button class="btn tiny red" type="button" data-drive="0,0">■</button>
+                <span class="cam-msg" id="camMsg"></span>
+              </div>
+            </div>
+            <div class="stage-view" id="stageAi" hidden>
+              <div class="cam-bar">
+                <select id="aiSrc" aria-label="AI 카메라">
+                  <option value="webcam">노트북 카메라</option>
+                  <option value="esp">ESP32-CAM</option>
+                </select>
+                <button class="btn tiny" id="aiToggle" type="button">▶ AI 시작</button>
+                <label class="chk" title="실행 중인 micro:bit 프로그램으로 인식 결과를 보냅니다"><input type="checkbox" id="aiSend" checked> micro:bit로 보내기</label>
+              </div>
+              <div class="cam-view ai-view">
+                <video id="aiVideo" playsinline muted></video>
+                <img id="aiImg" alt="" hidden>
+                <canvas id="aiCanvas"></canvas>
+                <p class="cam-empty" id="aiEmpty">▶ AI 시작을 누르면 카메라로 얼굴·손을 인식합니다 (처음에는 인공지능 모델을 내려받느라 10초쯤 걸립니다)</p>
+              </div>
+              <div class="ai-out" id="aiOut">얼굴: - · 손: -</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 오른쪽: 무대 + 스프라이트 -->
+    <section class="right" id="rightPane">
+      <div class="stage-bar">
+        <button class="icon-btn flag" id="btnFlag" type="button" title="시작하기">🚩</button>
+        <button class="icon-btn stopbtn" id="btnStopAll" type="button" title="멈추기"><span class="octa"></span></button>
+        <span class="grow"></span>
+        <div class="seg small" role="group" aria-label="무대 크기">
+          <button id="btnStageSmall" type="button" title="작은 무대">▭</button>
+          <button id="btnStageNormal" type="button" class="on" title="보통 무대">▣</button>
+        </div>
+        <button class="icon-btn" id="btnStageFull" type="button" title="전체 화면">⛶</button>
+      </div>
+      <div class="stage-wrap" id="stageWrap">
+        <canvas id="stageCanvas"></canvas>
+        <div class="ask-box" id="askBox" hidden>
+          <div class="ask-q" id="askQ"></div>
+          <div class="ask-row"><input id="askInput" autocomplete="off" aria-label="대답"><button class="ask-ok" id="askOk" type="button">✓</button></div>
+        </div>
+      </div>
+      <canvas id="penLayer" width="480" height="360" hidden></canvas>
+
+      <div class="sprite-pane">
+        <div class="sp-main">
+          <div class="sp-info" id="spInfo">
+            <label><span id="spNameLbl">스프라이트</span> <input id="spName"></label>
+            <span class="sp-devnote" id="spDevNote"></span>
+            <label>↔ x <input id="spX" type="number"></label>
+            <label>↕ y <input id="spY" type="number"></label>
+            <span class="sp-vis">보이기 <button id="spShow" type="button" title="보이기">👁</button><button id="spHide" type="button" title="숨기기">⊘</button></span>
+            <label>크기 <input id="spSize" type="number"></label>
+            <label>방향 <input id="spDir" type="number"></label>
+          </div>
+          <div class="sp-list" id="spriteList"></div>
+          <div class="sp-add">
+            <button class="round-btn" id="btnAddBoard" type="button" title="보드 추가 (micro:bit · 마퀸 · 아두이노 · ESP32 · 라즈베리 파이)">🔌</button>
+            <button class="round-btn" id="btnUploadSprite" type="button" title="그림 올려서 스프라이트 만들기">⬆</button>
+            <button class="round-btn big" id="btnAddSprite" type="button" title="스프라이트 고르기">＋</button>
+          </div>
+        </div>
+        <div class="stage-col">
+          <div class="stage-tile" id="stageTile" role="button" tabindex="0"><b>무대</b><span id="stageThumb"></span><span class="sub">배경 <span id="stageCount">1</span></span></div>
+          <button class="round-btn" id="btnAddBackdrop" type="button" title="배경 고르기">🖼</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span id="statusConn">연결 안 됨</span>
+    <span id="statusDevice"></span>
+    <span id="statusMsg"></span>
+  </footer>
+</div>
+
+<dialog id="extDlg" class="ext-dlg">
+  <div class="dlg-head"><span>확장 기능 고르기</span><button class="btn" id="extClose" type="button">← 돌아가기</button></div>
+  <div class="ext-body">
+    <h3>보드 <span class="sub-w">추가하면 스프라이트 목록에 보드가 생깁니다. 보드를 누르면 메이크코드 블록으로 코딩합니다.</span></h3>
+    <div class="ext-grid" id="extBoards"></div>
+    <h3>기능</h3>
+    <div class="ext-grid" id="extFeatures"></div>
+  </div>
+</dialog>
+
+<dialog id="simDlg" class="sim-dlg">
+  <div class="dlg-head">
+    <span>🛣 가상 주행장 — 마퀸 + ESP32-CAM 자율주행 연습</span>
+    <span class="sim-head-r">
+      <select id="simTrack" aria-label="트랙"></select>
+      <button class="btn" id="simReset" type="button">↺ 처음 자리로</button>
+      <button class="btn" id="simClose" type="button">닫기</button>
+    </span>
+  </div>
+  <div class="sim-body">
+    <div class="sim-left">
+      <canvas id="simMap" width="600" height="440" aria-label="트랙 위에서 본 모습"></canvas>
+      <div class="sim-stats" id="simStats"></div>
+    </div>
+    <div class="sim-right">
+      <div class="sim-cam-wrap">
+        <canvas id="simCam" width="320" height="240" aria-label="마퀸 카메라 영상"></canvas>
+        <span class="sim-cam-tag">📷 카메라 320×240</span>
+        <span class="sim-go" id="simGo">● 달리는 중</span>
+      </div>
+      <div class="sim-steer-row"><span id="simSteer">조향 0 (d)</span><label class="chk"><input type="checkbox" id="simKeep"> 계속 전진</label></div>
+      <div class="sim-pad" id="simPad" title="마우스를 좌우로 움직여 방향, 누르고 있으면 전진"></div>
+      <p class="sim-help">🖱 패드 위에서 <b>좌우로 움직여 방향</b>, <b>누르고 있으면 전진</b> · ⌨ W 전진, A/D 방향(33씩), S 직진, R 수집</p>
+      <div class="sim-btns">
+        <button class="btn red" id="simRec" type="button">● 수집 시작</button>
+        <button class="btn" id="simExport" type="button" disabled>⬇ 사진 받기 (zip)</button>
+        <button class="btn" id="simClear" type="button">지우기</button>
+      </div>
+      <div class="sim-data"><div class="sim-data-h">모은 사진 <b id="simTotal">0장</b> <span class="small">(구간별 a~g, 고르게 모으세요)</span></div><div class="sim-bars" id="simBars"></div></div>
+      <div class="sim-btns">
+        <button class="btn blue" id="simTrain" type="button" disabled>🧠 학습하기</button>
+        <button class="btn green" id="simAuto" type="button" disabled>🤖 자율주행</button>
+        <label class="sim-lat">지연 <input id="simLatency" type="number" value="150" min="0" max="1000" step="50">ms</label>
+        <label class="chk"><input type="checkbox" id="simLight" checked> 조명 변화</label>
+      </div>
+      <p class="sim-msg" id="simMsg">수집 시작 → 트랙을 2~3바퀴 돌아 사진을 모은 뒤 🧠 학습하기 → 🤖 자율주행으로 시험해 보세요.</p>
+      <details class="sim-tip"><summary>💡 좋은 데이터 모으는 법</summary>
+        <ul>
+          <li><b>같은 장면에는 같은 칸</b>: 도로 가운데·바르게 → d, 조금 오른쪽으로 벗어남 → c, 많이 → b (왼쪽이면 e·f). 기분 따라 바꾸면 AI가 헷갈립니다.</li>
+          <li>가운데로만 달리면 벗어났을 때 돌아오는 법을 못 배웁니다. <b>수집을 잠깐 멈추고 일부러 비틀거리게 한 뒤, 수집을 켜고 되돌아오기</b>를 여러 번 하세요.</li>
+          <li>사진은 1,500장 이상, 왼쪽·오른쪽 커브가 모두 있는 트랙(S자)에서 모으면 좋습니다.</li>
+          <li>지연(ms)은 카메라→노트북→마퀸까지 걸리는 시간입니다. 실제 마퀸은 150~300ms 정도로 시험해 보세요.</li>
+        </ul>
+      </details>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="resumeDlg" class="resume-dlg">
+  <div class="resume-body">
+    <div class="resume-ico">📂</div>
+    <div class="resume-t">지난 작업이 있어요</div>
+    <div class="resume-name" id="resumeTitle"></div>
+    <div class="resume-info" id="resumeInfo"></div>
+    <div class="resume-btns">
+      <button class="btn big" id="resumeNo" type="button">✨ 새로 시작하기</button>
+      <button class="btn blue big" id="resumeYes" type="button">📂 이어서 하기</button>
+    </div>
+    <div class="resume-note">여러 사람이 함께 쓰는 컴퓨터라면 "새로 시작하기"를 누르세요.</div>
+  </div>
+</dialog>
+
+<dialog id="libDlg" class="lib-dlg">
+  <div class="dlg-head"><span id="libTitle">스프라이트 고르기</span><button class="btn" id="libClose" type="button">← 돌아가기</button></div>
+  <div class="lib-bar">
+    <div class="lib-cats" id="libCats"></div>
+    <input class="lib-search" id="libSearch" type="search" placeholder="🔍 이름으로 찾기">
+  </div>
+  <div class="lib-grid" id="libGrid"></div>
+</dialog>
+
+<dialog id="fwDlg" class="fw-dlg">
+  <div class="dlg-head"><span>⚡ micro:bit에 파이썬 설치하기</span><button class="btn" id="fwClose" type="button">닫기</button></div>
+  <div class="dlg-body">
+    <p id="fwWhy" class="fw-why">micro:bit가 파이썬에 응답하지 않습니다. 메이크코드 프로그램이 들어 있거나 파이썬 펌웨어가 없는 상태입니다.</p>
+    <p id="fwDiag" class="fw-diag" hidden></p>
+    <p>이 앱은 micro:bit에서 <b>파이썬(MicroPython)</b>으로 동작합니다. 아래 두 방법 중 하나로 <b>파이썬 펌웨어 + 지금 만든 프로그램</b>을 설치하세요.
+      한 번 설치하면 그다음부터는 🚩 실행 · ⬆ 보드에 저장이 바로 됩니다.</p>
+    <div class="fw-ways">
+      <div class="fw-way">
+        <div class="fw-way-t">방법 1 · USB로 바로 설치</div>
+        <ol><li>메이크코드·파이썬 에디터 탭은 닫기</li><li>버튼 누르고 목록에서 <b>BBC micro:bit</b> 고르기</li><li>20~40초 기다리기</li></ol>
+        <button class="btn green big" id="fwFlash" type="button">⚡ USB로 바로 설치</button>
+      </div>
+      <div class="fw-way">
+        <div class="fw-way-t">방법 2 · hex 파일 끌어다 놓기 <span class="fw-sure">항상 됨</span></div>
+        <ol><li>버튼을 눌러 hex 파일 받기</li><li>파일 탐색기에서 <b>MICROBIT</b> 드라이브로 끌어다 놓기</li><li>뒷면 노란 불이 깜빡이다 멈추면 끝</li></ol>
+        <button class="btn big" id="fwHex" type="button">⬇ hex 파일 받기</button>
+      </div>
+    </div>
+    <div class="fw-progress"><div id="fwBar"></div></div>
+    <p id="fwMsg" class="fw-msg"></p>
+    <div class="fw-check">
+      <span>설치했으면 확인해 보세요 →</span>
+      <button class="btn big" id="fwCheck" type="button">✔ 파이썬 설치 확인</button>
+    </div>
+    <ul class="fw-note">
+      <li>USB 목록에 micro:bit가 안 보이면 micro:bit 펌웨어(DAPLink)가 오래된 것입니다 → 방법 2를 쓰세요.</li>
+      <li>메이크코드로 다시 프로그램을 넣으면 파이썬이 지워집니다. 그때는 다시 설치하면 됩니다.</li>
+    </ul>
+  </div>
+</dialog>
+
+
+<dialog id="helpDlg">
+  <div class="dlg-head"><span>도움말</span><button class="btn" id="btnHelpClose" type="button">닫기</button></div>
+  <div class="dlg-body" id="helpBody"></div>
+</dialog>
+
+<script src="lib/blockly-codemirror.b55c9187f2.js"></script>
+
+
+
+
+
+
+<script>window.MBX_SRC = 'lib/mbx.427be8187f.js'; window.TF_SRC = 'lib/tf.300dfae273.js';</script>
+<script src="lib/app.51898207eb.js"></script>
+</body>
+</html>

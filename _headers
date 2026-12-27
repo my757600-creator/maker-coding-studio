@@ -1,0 +1,10 @@
+# CDN 캐시 규칙 (Cloudflare Pages / Netlify)
+/lib/*
+  Cache-Control: public, max-age=31536000, immutable
+  X-Content-Type-Options: nosniff
+/
+  Cache-Control: no-cache
+/index.html
+  Cache-Control: no-cache
+/maker_coding_studio.html
+  Cache-Control: public, max-age=3600
